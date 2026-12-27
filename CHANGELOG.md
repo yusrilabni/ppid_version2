@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Ditambahkan
+- **Migrasi Normalisasi `unit_id` dan Nama Entitas Induk (`database/migrations/2026_12_28_063500_fix_informasi_pemkabs_unit_id_to_remote_id.php`)**: Memetakan nilai lama `informasi_pemkabs.unit_id` yang menyimpan `organizations.id` lokal ke `organizations.remote_id` agar relasi `organization()` kembali terhubung, serta menyeragamkan nama entitas `remote_id = '7307'` menjadi `Pemerintah Kabupaten Sinjai`.
+
+### Diperbaiki
+- **Penyimpanan `unit_id` Sinkronisasi SAQ (`app/Http/Controllers/Api/SaqController.php`)**: Menggunakan `organizations.remote_id` (`$targetUnitId`) saat membuat baris `InformasiPemkab` pada dua alur sinkronisasi SAQ sehingga dokumen baru terhubung ke OPD terkait.
+- **Filter Pengecualian Entitas Induk (`app/Http/Controllers/FrontendController.php`, `app/Http/Controllers/Api/ProfilController.php`)**: Memperluas pengecualian kartu OPD induk agar mengenali `remote_id = '7307'` dan nama `Pemerintah Kabupaten Sinjai` di samping `PEMERINTAH DAERAH`.
+
 ### Added
 - Konfigurasi layanan Supabase (`services.supabase.url` dan `services.supabase.service_role_key`) pada `config/services.php`.
 - Observer `app/Observers/InformasiPemkabObserver.php` dan registrasinya di `app/Providers/AppServiceProvider.php` untuk sinkronisasi otomatis metadata dokumen publik `InformasiPemkab` ke tabel Supabase `ppid_documents` saat disimpan atau dihapus.

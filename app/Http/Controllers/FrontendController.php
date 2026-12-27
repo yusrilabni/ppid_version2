@@ -595,8 +595,14 @@ class FrontendController extends Controller
         ];
 
         $organizations->each(function ($organization) use ($unitData, &$groupedOrganizations) {
-            // 1. Abaikan kartu Pemerintah Daerah
-            if (stripos($organization->name, 'PEMERINTAH DAERAH') !== false) return;
+            // 1. Abaikan kartu Pemerintah Kabupaten/Daerah
+            if (
+                (string) $organization->remote_id === '7307'
+                || stripos($organization->name, 'PEMERINTAH DAERAH') !== false
+                || strcasecmp(trim($organization->name), 'Pemerintah Kabupaten Sinjai') === 0
+            ) {
+                return;
+            }
 
             $name = $organization->name;
             $matchingUnit = $unitData->get($organization->remote_id);

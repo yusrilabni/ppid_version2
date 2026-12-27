@@ -973,6 +973,8 @@ class SaqController extends Controller
                     }
 
                     $dokTahun = !empty($tanggalDok) ? (int)date('Y', strtotime($tanggalDok)) : (int)date('Y');
+                    // Relasi organization() bergabung ke organizations.remote_id, bukan id lokal
+                    $targetUnitId = ($org && $org->remote_id !== null && $org->remote_id !== '') ? (string)$org->remote_id : '0';
                     if ($indicator->target_upload === 'pemkab') {
                         $dok = InformasiPemkab::create([
                             'saq_answer_id' => $answer->id,
@@ -985,14 +987,13 @@ class SaqController extends Controller
                             'status' => $visibility === 'public' ? 'published' : 'draft',
                             'visibility' => $visibility,
                             'published_at' => $tanggalDok,
-                            'unit_id' => $org->id,
+                            'unit_id' => $targetUnitId,
                             'user_id' => $request->user()->id,
                         ]);
                         $linkToSave = 'https://sinjaikab.go.id/informasi/' . ($dok->slug ?? $dok->id);
                         $sumberToSave = 'informasi_pemkab';
                         $informasiIdToSave = $dok->id;
                     } else {
-                        $targetUnitId = ($org && $org->remote_id !== null && $org->remote_id !== '') ? (string)$org->remote_id : '0';
                         $cleanCat = match (true) {
                             str_contains(strtolower((string)$klasifikasi), 'setiap saat') => 'Informasi Setiap Saat',
                             str_contains(strtolower((string)$klasifikasi), 'serta merta') => 'Informasi Serta Merta',
@@ -1113,6 +1114,8 @@ class SaqController extends Controller
                         $kategoriToSave = $request->input('kategori') ?: ($request->input('klasifikasi') ?: ($indicator->klasifikasi_otomatis ?? 'Informasi Berkala'));
                         $jenisToSave = $request->input('jenis_dokumen') ?: ($indicator->jenis_dokumen ?? 'Dokumen SAQ');
 
+                        $targetUnitId = ($org && $org->remote_id !== null && $org->remote_id !== '') ? (string)$org->remote_id : '0';
+
                         if ($targetSys === 'pemkab') {
                             $dok = InformasiPemkab::create([
                                 'saq_answer_id' => $answer->id,
@@ -1125,14 +1128,13 @@ class SaqController extends Controller
                                 'status' => $visibility === 'public' ? 'published' : 'draft',
                                 'visibility' => $visibility,
                                 'published_at' => $tanggalDok,
-                                'unit_id' => $org->id,
+                                'unit_id' => $targetUnitId,
                                 'user_id' => $request->user()->id,
                             ]);
                             $linkToSave = 'https://sinjaikab.go.id/informasi/' . ($dok->slug ?? $dok->id);
                             $sumberToSave = 'informasi_pemkab';
                             $informasiIdToSave = $dok->id;
                         } else {
-                            $targetUnitId = ($org && $org->remote_id !== null && $org->remote_id !== '') ? (string)$org->remote_id : '0';
                             $cleanCat = match (true) {
                                 str_contains(strtolower((string)$kategoriToSave), 'setiap saat') => 'Informasi Setiap Saat',
                                 str_contains(strtolower((string)$kategoriToSave), 'serta merta') => 'Informasi Serta Merta',
