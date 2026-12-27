@@ -16,4 +16,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Penambahan aturan ignore direktori unggahan dan runtime storage Laravel (`storage/app/public/*`, `storage/logs/*`, `storage/framework/{cache,sessions,views}/*`) pada `.gitignore`.
 
 ### Fixed
+- Penutupan kebocoran data pribadi pada endpoint publik `GET /api/v1/informasi-pemkab` dan `/api/v1/informasi-pemkab/{slug}` di `InformasiPemkabController`: membatasi relasi `user` hanya ke kolom `id` dan `name` serta menyembunyikan `ip_address` dari respons JSON bagi non-superadmin.
 - Pengetatan filter status `scheduled` (`published_at <= now()`) pada `InformasiPemkabObserver` dan perintah `ppid:sync-supabase` agar dokumen terjadwal masa depan tidak tersinkronisasi lebih awal ke Supabase, serta penambahan `error_log` ke `.gitignore`.
